@@ -1,39 +1,37 @@
-"""One-line entry for Funniest Error Message for Real Life Wins."""
+"""Funniest Error Message for Real Life Wins: one-line entry."""
 
 import os
 
-LINE = "Error 404: Motivation not found — please restart Monday, clear your cache of excuses, and try adulting again."
+ENTRY_LINE = (
+    "Error 404: Motivation not found — please restart Monday, "
+    "clear your cache of excuses, and try adulting again."
+)
 MAX_WORDS = 25
 
 
-def validate_line(line: str) -> str:
-    """Strip and validate the entry line against the word limit."""
-    text = line.strip()
-    if not text or "\n" in text:
-        raise ValueError("entry must be one non-empty line")
-    if len(text.split()) > MAX_WORDS:
-        raise ValueError(f"entry is over the {MAX_WORDS}-word limit")
-    return text
+def normalize_whitespace(text):
+    return " ".join(text.split())
 
 
-def entry_line() -> str:
-    """Return the validated one-line entry."""
-    return validate_line(LINE)
+def validate_line(line):
+    words = normalize_whitespace(line).split()
+    if not words:
+        raise ValueError("entry line must not be empty")
+    if len(words) > MAX_WORDS:
+        raise ValueError("entry line is over the word limit")
+    return " ".join(words)
 
 
-def write_entry(line: str, out_dir: str) -> str:
-    """Write the line plus a trailing newline to entry.txt in out_dir."""
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(line + "\n")
-    return path
+def entry_path():
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(folder, exist_ok=True)
+    return os.path.join(folder, "entry.txt")
 
 
-def main() -> None:
-    line = entry_line()
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    write_entry(line, out_dir)
+def main():
+    line = validate_line(ENTRY_LINE)
+    with open(entry_path(), "w", encoding="utf-8") as stream:
+        stream.write(line + "\n")
     print(line)
 
 
